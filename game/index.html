@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stadium Strikers — Ember City Derby</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="hud-top">
+    <div class="team home"><span class="dot home-dot"></span><span id="home-name">EMBER CITY</span></div>
+    <div id="scoreboard"><span id="score-home">0</span><span id="clock">02:00</span><span id="score-away">0</span></div>
+    <div class="team away"><span id="away-name">NORTHWIND</span><span class="dot away-dot"></span></div>
+  </div>
+  <div id="banner" class="hidden"></div>
+  <div id="hint">Move <b>WASD / Arrows</b> &nbsp;·&nbsp; <b>Space</b> shoot (hold to charge) &nbsp;·&nbsp; <b>Click / X</b> pass &nbsp;·&nbsp; <b>Shift</b> sprint &nbsp;·&nbsp; <b>P</b> pause &nbsp;·&nbsp; <b>M</b> mute</div>
+  <div id="controls">
+    <button id="btn-pause" type="button">II Pause</button>
+    <button id="btn-mute" type="button">Sound: On</button>
+    <button id="btn-restart" type="button">Restart match</button>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
