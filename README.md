@@ -4,11 +4,15 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/luckyind2020/best-soccer-game-20261207-1600/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/luckyind2020/best-soccer-game-20261207-1600/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-**Stadium Strikers — Ember City Derby.** A complete, original 2D soccer game that plays
-offline in a desktop browser: Ember City FC (red) host Northwind Rovers (blue) in a
-2-minute derby under the lights. Dribble, pass, charge your shot, sprint on stamina,
-beat a diving goalkeeper, and hear the crowd roar — the match ends at full time with
-a result screen and instant restart. Keyboard and mouse, no network, no build step.
+**Stadium Strikers II — Ember City Derby.** A complete, original 2D soccer game that
+plays offline in a desktop browser: Ember City FC (red) host Northwind Rovers (blue)
+in a 2-minute 7v7 derby under the lights, with real laws of the game — throw-ins,
+corners, goal-kicks and free kicks for mistimed slide tackles. Thread through balls,
+loft crosses, charge your shot, sprint on stamina, and beat a goalkeeper who catches
+and distributes. Three difficulties (Amateur / Pro / Legend) plus an **Ember Cup**
+mode: win Quarter-final → Semi-final → Final to lift the trophy. A broadcast HUD
+tracks possession, momentum and live commentary, with a radar minimap and a full
+match-stats panel at full time. Keyboard and mouse, no network, no build step.
 
 ## Run it
 
@@ -18,9 +22,11 @@ python3 -m http.server 8080 -d game
 ```
 
 Or open `game/index.html` directly from any static server. Play: **WASD / Arrows** move,
-**Space** shoot (hold to charge power), **Click / X** pass toward the click, **Shift**
-sprint, **P** pause, **M** mute, **R** restart. You control the red player with the
-gold ring; control switches to the teammate nearest the ball.
+**Space** shoot (hold to charge power), **Click / X** pass toward the click, **Q**
+through ball into space, **E** lofted cross / switch of play, **F** slide tackle
+(clean from the front, a foul from behind), **Shift** sprint, **1/2/3** difficulty,
+**C** Ember Cup mode, **P** pause, **M** mute, **R** restart. You control the red
+player with the gold ring; control switches to the teammate nearest the ball.
 
 ## How it is built
 
