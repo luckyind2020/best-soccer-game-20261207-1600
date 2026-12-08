@@ -91,4 +91,25 @@ export class SoundBank {
   click() {
     this.tone({ freq: 740, dur: 0.05, type: 'square', gain: 0.05 });
   }
+
+  /** Woodwork! A bright metallic ping when the ball strikes a post. */
+  post() {
+    this.tone({ freq: 1560, freqEnd: 1490, dur: 0.35, type: 'triangle', gain: 0.16 });
+    this.tone({ freq: 2340, dur: 0.22, type: 'sine', gain: 0.07 });
+    this.cheer(false);
+  }
+
+  /** Slide-tackle thud: low noise burst plus a body-check thump. */
+  tackle() {
+    this.noise({ dur: 0.18, gain: 0.22, freq: 420 });
+    this.tone({ freq: 110, freqEnd: 48, dur: 0.16, type: 'sine', gain: 0.22 });
+  }
+
+  /** A rising terrace chant when momentum swings to Ember City. */
+  chant() {
+    for (let i = 0; i < 4; i++) {
+      this.tone({ freq: 392 + (i % 2) * 98, dur: 0.22, type: 'triangle', gain: 0.05, delay: i * 0.24 });
+    }
+    this.noise({ dur: 1.1, gain: 0.07, freq: 800 });
+  }
 }
