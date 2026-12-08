@@ -34,6 +34,7 @@ canvas#game {
   padding: 6px 16px; border-radius: 999px; font-size: 20px;
 }
 #scoreboard #clock { font-size: 15px; color: #ffd23e; min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+#mode-label { font-size: 11px; letter-spacing: .12em; color: #b9d8c2; border-left: 1px solid rgba(255,255,255,.25); padding-left: 12px; }
 #banner {
   position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(1);
   font-size: 64px; font-weight: 900; letter-spacing: .06em; color: #fff;
