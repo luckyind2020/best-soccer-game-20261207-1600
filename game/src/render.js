@@ -44,6 +44,39 @@ export function drawStands(ctx, fans, excitement, time) {
   ctx.fillStyle = 'rgba(255,255,220,0.10)';
   ctx.beginPath(); ctx.ellipse(70, 20, 90, 26, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.ellipse(VIEW.w - 70, 20, 90, 26, 0, 0, Math.PI * 2); ctx.fill();
+  // Floodlight cones washing down onto the pitch.
+  for (const fx of [70, VIEW.w - 70]) {
+    const cone = ctx.createLinearGradient(fx, 0, VIEW.w / 2, VIEW.h);
+    cone.addColorStop(0, 'rgba(255,252,210,0.13)');
+    cone.addColorStop(1, 'rgba(255,252,210,0)');
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(fx - 26, 0); ctx.lineTo(fx + 26, 0);
+    ctx.lineTo(VIEW.w / 2 + (fx < VIEW.w / 2 ? 260 : -260), VIEW.h);
+    ctx.lineTo(VIEW.w / 2 + (fx < VIEW.w / 2 ? -80 : 80), VIEW.h);
+    ctx.closePath(); ctx.fill();
+  }
+  drawAdBoards(ctx, time);
+}
+
+const ADS = ['EMBER CUP', 'DERBY DAY', 'NORTHWIND AIR', 'STRIKERS', 'EMBER CITY FC', 'FLOODLIGHTS'];
+/** LED advertising hoardings between the stands and the pitch, scrolling slowly. */
+export function drawAdBoards(ctx, time) {
+  for (const y of [62, VIEW.h - 88]) {
+    ctx.fillStyle = '#0d2136';
+    ctx.fillRect(0, y, VIEW.w, 26);
+    ctx.font = '900 16px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = 214;
+    const off = -((time * 26) % w);
+    for (let x = off - w; x < VIEW.w + w; x += w) {
+      const i = Math.abs(Math.round((x - off) / w)) % ADS.length;
+      ctx.fillStyle = i % 2 ? '#ffd23e' : '#9fd0ff';
+      ctx.fillText(ADS[i], x + w / 2, y + 14);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillRect(x, y + 3, 2, 20);
+    }
+  }
 }
 
 export function drawPitch(ctx) {
@@ -105,21 +138,62 @@ export function drawGoals(ctx) {
 
 export function drawPlayer(ctx, p, time) {
   const team = TEAMS[p.team];
-  const running = Math.hypot(p.vx, p.vy) > 30;
+  const speed = Math.hypot(p.vx, p.vy);
+  const running = speed > 30;
   const bob = running ? Math.sin(time * 14 + p.num * 1.7) * 1.5 : 0;
-  // Shadow.
+  const facing = speed > 12 ? Math.atan2(p.vy, p.vx) : (p.team === 'home' ? 0 : Math.PI);
+  const sliding = p.slideT > 0;
+  // Shadow (stretches out during a slide tackle).
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + TUNE.playerRadius - 2, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
-  // Body: kit circle with trim ring and shirt number.
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y + TUNE.playerRadius - 2, sliding ? 22 : 13, 5, sliding ? facing : 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Legs: two boots pumping opposite each other while running, stretched in a slide.
+  const stride = running ? Math.sin(time * 15 + p.num * 1.7) * 7 : 0;
+  ctx.strokeStyle = team.socks;
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = 'round';
+  for (const s of [1, -1]) {
+    const hipX = p.x + Math.cos(facing + Math.PI / 2) * 5 * s;
+    const hipY = p.y + Math.sin(facing + Math.PI / 2) * 5 * s + 6;
+    const reach = sliding ? 20 : 11 + stride * s;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(hipX + Math.cos(facing) * reach, hipY + Math.sin(facing) * reach * 0.55 + 4);
+    ctx.stroke();
+  }
+  // Body: striped kit circle with trim ring and shirt number.
+  ctx.save();
+  ctx.beginPath(); ctx.arc(p.x, p.y + bob * 0.3, TUNE.playerRadius, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = team.kit;
-  ctx.beginPath(); ctx.arc(p.x, p.y + bob * 0.3, TUNE.playerRadius, 0, Math.PI * 2); ctx.fill();
+  ctx.fillRect(p.x - TUNE.playerRadius, p.y - TUNE.playerRadius, TUNE.playerRadius * 2, TUNE.playerRadius * 2);
+  ctx.fillStyle = p.team === 'home' ? 'rgba(255,210,62,0.85)' : 'rgba(255,255,255,0.8)';
+  for (let i = -1; i <= 1; i++) ctx.fillRect(p.x + i * 10 - 2.5, p.y - TUNE.playerRadius, 5, TUNE.playerRadius * 2);
+  // Arms swinging at the sides.
+  ctx.strokeStyle = p.skin;
+  ctx.lineWidth = 4;
+  for (const s of [1, -1]) {
+    const swing = running ? Math.sin(time * 15 + p.num * 1.7) * 5 * -s : 0;
+    ctx.beginPath();
+    ctx.moveTo(p.x + Math.cos(facing + Math.PI / 2) * 13 * s, p.y + Math.sin(facing + Math.PI / 2) * 13 * s);
+    ctx.lineTo(p.x + Math.cos(facing + Math.PI / 2) * 17 * s + Math.cos(facing) * swing,
+               p.y + Math.sin(facing + Math.PI / 2) * 17 * s + 6);
+    ctx.stroke();
+  }
+  ctx.restore();
   ctx.strokeStyle = team.trim;
   ctx.lineWidth = 2.5;
-  ctx.stroke();
+  ctx.beginPath(); ctx.arc(p.x, p.y + bob * 0.3, TUNE.playerRadius, 0, Math.PI * 2); ctx.stroke();
+  // Head: skin circle with hair cap, offset toward facing.
+  const hx = p.x + Math.cos(facing) * 3, hy = p.y + bob * 0.3 - 4 + Math.sin(facing) * 2;
+  ctx.fillStyle = p.skin;
+  ctx.beginPath(); ctx.arc(hx, hy, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = p.hair;
+  ctx.beginPath(); ctx.arc(hx, hy - 1.5, 6.5, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
+  ctx.font = 'bold 11px "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(String(p.num), p.x, p.y + bob * 0.3 + 0.5);
+  ctx.fillText(String(p.num), p.x, p.y + bob * 0.3 + 8);
   // Name tag under the player.
   ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
@@ -149,11 +223,12 @@ export function drawPlayer(ctx, p, time) {
 
 export function drawBall(ctx, ball, time) {
   const b = ball.body;
-  // Shadow grows smaller as the ball "rises" after a hard shot.
+  // Shadow shrinks as the ball rises: real height for lobs/crosses, plus a
+  // little lift after a hard shot.
   const speed = Math.hypot(b.vx, b.vy);
-  const lift = Math.min(10, speed / 90);
+  const lift = Math.min(52, (ball.z || 0) * 0.55 + Math.min(8, speed / 110));
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath(); ctx.ellipse(b.x, b.y + TUNE.ballRadius + 2, 9 - lift * 0.4, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(b.x, b.y + TUNE.ballRadius + 2, Math.max(2.5, 9 - lift * 0.16), 4, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.arc(b.x, b.y - lift, TUNE.ballRadius, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#222';
@@ -208,4 +283,96 @@ export function drawPassArrow(ctx, from, to) {
   ctx.setLineDash([8, 6]);
   ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
   ctx.setLineDash([]);
+}
+
+/** Team crest: a shield with a flame (Ember City) or wind swirl (Northwind). */
+export function drawCrest(ctx, team, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.5, -s * 0.55);
+  ctx.lineTo(s * 0.5, -s * 0.55);
+  ctx.lineTo(s * 0.5, s * 0.1);
+  ctx.quadraticCurveTo(s * 0.5, s * 0.55, 0, s * 0.72);
+  ctx.quadraticCurveTo(-s * 0.5, s * 0.55, -s * 0.5, s * 0.1);
+  ctx.closePath();
+  ctx.fillStyle = team.kit;
+  ctx.fill();
+  ctx.strokeStyle = team.trim;
+  ctx.lineWidth = Math.max(2, s * 0.07);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  if (team.crest === 'flame') {
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.38);
+    ctx.quadraticCurveTo(s * 0.3, -s * 0.05, s * 0.18, s * 0.22);
+    ctx.quadraticCurveTo(s * 0.08, s * 0.42, 0, s * 0.42);
+    ctx.quadraticCurveTo(-s * 0.2, s * 0.4, -s * 0.16, s * 0.1);
+    ctx.quadraticCurveTo(-s * 0.12, -s * 0.12, 0, -s * 0.38);
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(2, s * 0.09);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.3, -s * 0.22 + i * s * 0.24);
+      ctx.quadraticCurveTo(0, -s * 0.34 + i * s * 0.24, s * 0.28, -s * 0.2 + i * s * 0.24);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** Broadcast lower-third: possession split, momentum bar, commentary ticker. */
+export function drawBroadcast(ctx, match) {
+  const total = match.stats.possession.home + match.stats.possession.away;
+  const homePct = total > 1 ? Math.round((match.stats.possession.home / total) * 100) : 50;
+  const x = VIEW.w / 2 - 330, y = VIEW.h - 58, w = 660;
+  ctx.fillStyle = 'rgba(5,18,10,0.82)';
+  ctx.beginPath(); ctx.roundRect(x, y, w, 46, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  // Possession bar.
+  ctx.fillStyle = TEAMS.home.kit;
+  ctx.fillRect(x + 14, y + 8, (w - 28) * (homePct / 100), 7);
+  ctx.fillStyle = TEAMS.away.kit;
+  ctx.fillRect(x + 14 + (w - 28) * (homePct / 100), y + 8, (w - 28) * (1 - homePct / 100), 7);
+  ctx.font = '800 11px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(`EMBER ${homePct}%`, x + 14, y + 24);
+  ctx.textAlign = 'right';
+  ctx.fillText(`${100 - homePct}% NORTHWIND`, x + w - 14, y + 24);
+  // Momentum needle.
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(VIEW.w / 2 - 60, y + 21, 120, 3);
+  ctx.fillStyle = '#ffd23e';
+  ctx.beginPath(); ctx.arc(VIEW.w / 2 + match.momentum * 58, y + 22.5, 5, 0, Math.PI * 2); ctx.fill();
+  // Commentary ticker.
+  ctx.textAlign = 'center';
+  ctx.font = 'italic 600 14px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = '#d7e8db';
+  ctx.fillText(match.commentary, VIEW.w / 2, y + 38);
+}
+
+/** Radar minimap: every player and the ball, bottom-left. */
+export function drawMinimap(ctx, match) {
+  const w = 196, h = 92, x = 16, y = VIEW.h - h - 12;
+  ctx.fillStyle = 'rgba(8,32,18,0.85)';
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  ctx.beginPath(); ctx.moveTo(x + w / 2, y + 6); ctx.lineTo(x + w / 2, y + h - 6); ctx.stroke();
+  const px = (gx) => x + 6 + ((gx - PITCH.x) / PITCH.w) * (w - 12);
+  const py = (gy) => y + 6 + ((gy - PITCH.y) / PITCH.h) * (h - 12);
+  for (const p of match.allPlayers()) {
+    ctx.fillStyle = TEAMS[p.team].kit;
+    ctx.beginPath(); ctx.arc(px(p.x), py(p.y), p.controlled ? 4 : 3, 0, Math.PI * 2); ctx.fill();
+    if (p.controlled) { ctx.strokeStyle = '#ffd23e'; ctx.stroke(); }
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(px(match.ball.body.x), py(match.ball.body.y), 3, 0, Math.PI * 2); ctx.fill();
 }
