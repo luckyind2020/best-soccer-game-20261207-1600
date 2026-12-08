@@ -1,5 +1,8 @@
-// Stadium Strikers — a complete, original soccer game for make.fun's
+// Stadium Strikers II — a complete, original soccer game for make.fun's
 // "Make the best soccer game" bounty (best-soccer-game-20261207-1600).
+// v2: 7v7, throw-ins/corners/goal-kicks/free kicks, through balls, lofted
+// crosses, slide tackles, three difficulties, Ember Cup mode, broadcast HUD
+// (possession, momentum, commentary), radar minimap and match stats.
 //
 // The game lives in game/ as plain static files: game/index.html opens in a desktop
 // browser and plays offline (keyboard + mouse, no network request). This program is
