@@ -10,6 +10,8 @@ export class Input {
     this.onRestart = null;
     this.onMute = null;
     this.onAnyKey = null;
+    this.onMenuKey = null; // title-screen choices: 1/2/3 difficulty, C cup mode
+    this.pressed = new Set(); // one-shot keys consumed by the match each frame
     this._bind();
   }
 
@@ -18,6 +20,8 @@ export class Input {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       if (e.repeat) return;
       this.keys.add(e.code);
+      this.pressed.add(e.code);
+      if (['Digit1', 'Digit2', 'Digit3', 'KeyC'].includes(e.code) && this.onMenuKey) this.onMenuKey(e.code);
       if (e.code === 'KeyP' && this.onPause) this.onPause();
       if (e.code === 'Escape' && this.onPause) this.onPause();
       if (e.code === 'KeyR' && this.onRestart) this.onRestart();
@@ -55,7 +59,13 @@ export class Input {
 
   get sprint() { return this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'); }
   get shootHeld() { return this.keys.has('Space'); }
-  get passPressed() { return this.keys.has('KeyX') || this.consumeClick(); }
+  get passPressed() { return this.pressed.has('KeyX') || this.consumeClick(); }
+  /** Q: through ball. E: lofted cross/switch. F: slide tackle (defending). */
+  get throughPressed() { return this.pressed.has('KeyQ'); }
+  get lobPressed() { return this.pressed.has('KeyE'); }
+  get slidePressed() { return this.pressed.has('KeyF'); }
+  /** Called by the frame loop after the match has read this frame's intents. */
+  endFrame() { this.pressed.clear(); }
 
   /** A mouse click is a one-shot pass intent; consume it so it fires once. */
   consumeClick() {
